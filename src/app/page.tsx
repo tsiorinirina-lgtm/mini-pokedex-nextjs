@@ -107,6 +107,7 @@ export default function Home() {
     <main className={styles.page}>
       <header className={styles.topbar}>
         <a className={styles.brand} href="#" aria-label="Pokédex home">
+          <img src="/favicon.png" alt="Pokédex" width="24" height="24" />
           POKÉDEX
         </a>
         <span className={styles.topbarNote}>
@@ -126,7 +127,7 @@ export default function Home() {
               ? "Loading the collection…"
               : error
                 ? "Collection unavailable"
-                : `${filteredPokemon.length} Pokémon`}
+                : filteredPokemon.length>1 ? `${filteredPokemon.length} Pokémons`: "1 Pokémon"}
           </p>
         </div>
 

@@ -8,7 +8,7 @@ const averageSans = Average_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Pokédex — Meet the First 100 Pokémon",
+  title: "Mini-pokedex",
   description:
     "Explore the first 100 Pokémon in a searchable, illustrated Pokédex powered by PokéAPI.",
 };

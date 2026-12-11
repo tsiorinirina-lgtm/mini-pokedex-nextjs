@@ -138,27 +138,12 @@
   overflow: hidden;
   padding: 15px 16px 13px;
   border: 1px solid rgba(32, 74, 58, 0.08);
+  box-shadow: inset 0 0 10px rgba(30, 44, 37, 0.25);
   border-radius: 10px;
-  background: #e8eddf;
+  background: #ffffff;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease;
-}
-
-.card:nth-child(5n + 2) {
-  background: #f1e8dc;
-}
-
-.card:nth-child(5n + 3) {
-  background: #e5eceb;
-}
-
-.card:nth-child(5n + 4) {
-  background: #f0ead4;
-}
-
-.card:nth-child(5n + 5) {
-  background: #ece5e7;
 }
 
 .card:hover {
