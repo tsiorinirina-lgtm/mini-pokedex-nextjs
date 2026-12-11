@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: "Mini-pokedex",
   description:
     "Explore the first 100 Pokémon in a searchable, illustrated Pokédex powered by PokéAPI.",
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
