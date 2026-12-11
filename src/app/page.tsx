@@ -203,9 +203,6 @@ export default function Home() {
                 </div>
                 <div className={styles.cardBottom}>
                   <h3>{formatPokemonName(entry.name)}</h3>
-                  <span className={styles.cardArrow} aria-hidden="true">
-                    ↗
-                  </span>
                 </div>
               </article>
             ))}

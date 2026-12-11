@@ -235,11 +235,6 @@
   white-space: nowrap;
 }
 
-.cardArrow {
-  color: #89978b;
-  font-size: 13px;
-}
-
 .skeletonCard {
   display: flex;
   height: 236px;
