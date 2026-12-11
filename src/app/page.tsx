@@ -107,10 +107,7 @@ export default function Home() {
     <main className={styles.page}>
       <header className={styles.topbar}>
         <a className={styles.brand} href="#" aria-label="Pokédex home">
-          <span className={styles.brandMark} aria-hidden="true">
-            <span />
-          </span>
-          <span>POKÉDEX</span>
+          POKÉDEX
         </a>
         <span className={styles.topbarNote}>
           <span className={styles.statusDot} />

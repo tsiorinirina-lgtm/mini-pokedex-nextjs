@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --background: #f7f6ed;
+  --background: #fff;
   --foreground: #173a32;
 }
 
@@ -10,11 +10,27 @@ html {
 }
 
 body {
+  position: relative;
   min-height: 100vh;
+  isolation: isolate;
   color: var(--foreground);
   background: var(--background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  top: 50%;
+  right: clamp(-140px, -7vw, 0px);
+  width: min(92vh, 820px);
+  aspect-ratio: 1;
+  background: url("/favicon.png") center / contain no-repeat;
+  content: "";
+  opacity: 0.1;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 
 * {

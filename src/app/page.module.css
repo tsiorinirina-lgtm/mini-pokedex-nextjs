@@ -23,37 +23,9 @@
 }
 
 .brand {
-  gap: 10px;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
-}
-
-.brandMark {
-  position: relative;
-  width: 25px;
-  height: 25px;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: linear-gradient(to bottom, #ef7654 0 46%, var(--ink) 46% 54%, #f7f5e9 54%);
-}
-
-.brandMark::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: #f7f5e9;
-  content: "";
-  transform: translate(-50%, -50%);
-}
-
-.brandMark span {
-  display: none;
 }
 
 .topbarNote {
