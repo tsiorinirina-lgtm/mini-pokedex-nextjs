@@ -158,7 +158,7 @@ export default function Home() {
                     width={220}
                     height={220}
                     unoptimized
-                    priority={entry.number <= 8}
+                    preload={entry.number <= 8}
                   />
                 </div>
                 <div className={styles.cardBottom}>
