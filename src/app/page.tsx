@@ -127,7 +127,7 @@ export default function Home() {
               ? "Loading the collection…"
               : error
                 ? "Collection unavailable"
-                : filteredPokemon.length>1 ? `${filteredPokemon.length} Pokémons`: "1 Pokémon"}
+                : filteredPokemon.length>1 ? `${filteredPokemon.length} Pokémons`: `${filteredPokemon.length} Pokémon`}
           </p>
         </div>
 
