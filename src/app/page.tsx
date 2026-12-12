@@ -2,29 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import {
+  fetchPokemon,
+  OFFICIAL_ARTWORK,
+  type Pokemon,
+} from "@/lib/pokeapi";
 import styles from "./page.module.css";
-
-type PokemonSummary = {
-  name: string;
-  url: string;
-};
-
-type Pokemon = PokemonSummary & {
-  number: number;
-};
-
-type PokemonResponse = {
-  results: PokemonSummary[];
-};
-
-const POKEMON_ENDPOINT = "https://pokeapi.co/api/v2/pokemon?limit=100";
-const OFFICIAL_ARTWORK =
-  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
-
-function getPokemonNumber(url: string) {
-  const id = Number(url.split("/").filter(Boolean).at(-1));
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
 
 function formatPokemonName(name: string) {
   return name.replace(/-/g, " ");
@@ -45,31 +28,7 @@ export default function Home() {
       setError(null);
 
       try {
-        const response = await fetch(POKEMON_ENDPOINT, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(`PokéAPI responded with status ${response.status}.`);
-        }
-
-        const data = (await response.json()) as PokemonResponse;
-
-        if (!Array.isArray(data.results) || data.results.length !== 100) {
-          throw new Error("PokéAPI returned an unexpected Pokémon list.");
-        }
-
-        const entries = data.results.map((entry) => {
-          const number = getPokemonNumber(entry.url);
-
-          if (!number || !entry.name) {
-            throw new Error("PokéAPI returned incomplete Pokémon data.");
-          }
-
-          return { ...entry, number };
-        });
-
-        setPokemon(entries);
+        setPokemon(await fetchPokemon(controller.signal));
       } catch (cause) {
         if (cause instanceof Error && cause.name === "AbortError") {
           return;
