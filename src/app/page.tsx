@@ -7,11 +7,13 @@ import {
   OFFICIAL_ARTWORK,
   type Pokemon,
 } from "@/lib/pokeapi";
+import {
+  formatPokemonName,
+  formatPokemonNumber,
+  normalizePokemonNumberSearch,
+  normalizeSearchTerm,
+} from "@/lib/stringutils";
 import styles from "./page.module.css";
-
-function formatPokemonName(name: string) {
-  return name.replace(/-/g, " ");
-}
 
 export default function Home() {
   const [pokemon, setPokemon] = useState<Pokemon[]>([]);
@@ -51,13 +53,14 @@ export default function Home() {
     return () => controller.abort();
   }, [retryCount]);
 
-  const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = normalizeSearchTerm(search);
+  const normalizedNumberSearch =
+    normalizePokemonNumberSearch(normalizedSearch);
   const filteredPokemon = pokemon.filter((entry) => {
     const matchesName = entry.name.includes(normalizedSearch);
-    const matchesNumber = entry.number
-      .toString()
-      .padStart(3, "0")
-      .includes(normalizedSearch.replace(/^#/, ""));
+    const matchesNumber = formatPokemonNumber(entry.number).includes(
+      normalizedNumberSearch,
+    );
 
     return matchesName || matchesNumber;
   });
@@ -147,7 +150,7 @@ export default function Home() {
                 <div className={styles.cardTop}>
                   <span className={styles.cardLabel}>POKÉMON</span>
                   <span className={styles.cardNumber}>
-                    #{entry.number.toString().padStart(3, "0")}
+                    #{formatPokemonNumber(entry.number)}
                   </span>
                 </div>
                 <div className={styles.artwork}>
@@ -163,6 +166,23 @@ export default function Home() {
                 </div>
                 <div className={styles.cardBottom}>
                   <h3>{formatPokemonName(entry.name)}</h3>
+                  <div
+                    className={styles.typeBadges}
+                    role="group"
+                    aria-label={`${formatPokemonName(entry.name)} types`}
+                  >
+                    {entry.types.map((type) => (
+                      <span className={styles.typeBadge} key={type}>
+                        <Image
+                          src={`/${type}.svg`}
+                          alt=""
+                          width={18}
+                          height={18}
+                        />
+                        {type}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </article>
             ))}

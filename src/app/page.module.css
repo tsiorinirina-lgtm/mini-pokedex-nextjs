@@ -205,7 +205,10 @@
 }
 
 .cardBottom {
-  min-height: 28px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 50px;
 }
 
 .cardBottom h3 {
@@ -218,6 +221,31 @@
   text-overflow: ellipsis;
   text-transform: capitalize;
   white-space: nowrap;
+}
+
+.typeBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.typeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px 3px 4px;
+  border: 1px solid rgba(32, 74, 58, 0.1);
+  border-radius: 999px;
+  background: #f7f8f2;
+  color: #526f58;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.typeBadge img {
+  width: 18px;
+  height: 18px;
 }
 
 .skeletonCard {
