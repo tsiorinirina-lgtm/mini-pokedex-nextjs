@@ -76,13 +76,22 @@
   font-size: 12px;
 }
 
+.searchToolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
 .searchBox {
   display: flex;
-  width: min(100%, 440px);
+  flex: 1 1 320px;
+  width: auto;
+  min-width: 0;
   height: 48px;
   align-items: center;
   gap: 12px;
-  margin-bottom: 28px;
   padding: 0 15px;
   border: 1px solid #e1e4d7;
   border-radius: 8px;
@@ -122,6 +131,66 @@
 
 .searchBox input::-webkit-search-cancel-button {
   cursor: pointer;
+}
+
+.measurementFilters {
+  display: flex;
+  flex: 1 1 420px;
+  gap: 12px;
+}
+
+.rangeFilter {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rangeFilter legend {
+  color: #78847b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rangeFilter legend span {
+  font-weight: 400;
+}
+
+.rangeInputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rangeField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  color: #78847b;
+  font-size: 10px;
+}
+
+.rangeField input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #e1e4d7;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.rangeField input:focus-visible {
+  border-color: #78977b;
+  outline: 2px solid rgba(120, 151, 123, 0.3);
+  outline-offset: 1px;
 }
 
 .grid {

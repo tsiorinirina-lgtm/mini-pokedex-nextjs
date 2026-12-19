@@ -18,6 +18,10 @@ import styles from "./page.module.css";
 export default function Home() {
   const [pokemon, setPokemon] = useState<Pokemon[]>([]);
   const [search, setSearch] = useState("");
+  const [minHeight, setMinHeight] = useState("");
+  const [maxHeight, setMaxHeight] = useState("");
+  const [minWeight, setMinWeight] = useState("");
+  const [maxWeight, setMaxWeight] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -61,8 +65,14 @@ export default function Home() {
     const matchesNumber = formatPokemonNumber(entry.number).includes(
       normalizedNumberSearch,
     );
+    const matchesHeight =
+      (minHeight === "" || entry.heightCm >= Number(minHeight)) &&
+      (maxHeight === "" || entry.heightCm <= Number(maxHeight));
+    const matchesWeight =
+      (minWeight === "" || entry.weightKg >= Number(minWeight)) &&
+      (maxWeight === "" || entry.weightKg <= Number(maxWeight));
 
-    return matchesName || matchesNumber;
+    return (matchesName || matchesNumber) && matchesHeight && matchesWeight;
   });
 
   return (
@@ -93,24 +103,84 @@ export default function Home() {
           </p>
         </div>
 
-        <label className={styles.searchBox}>
-          <svg
-            aria-hidden="true"
-            className={styles.searchIcon}
-            viewBox="0 0 24 24"
-            fill="none"
-          >
-            <circle cx="10.8" cy="10.8" r="6.8" />
-            <path d="m16 16 4.3 4.3" />
-          </svg>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or number"
-            aria-label="Search Pokémon by name or number"
-          />
-        </label>
+        <div className={styles.searchToolbar}>
+          <label className={styles.searchBox}>
+            <svg
+              aria-hidden="true"
+              className={styles.searchIcon}
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 4.3 4.3" />
+            </svg>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name or number"
+              aria-label="Search Pokémon by name or number"
+            />
+          </label>
+
+          <div className={styles.measurementFilters}>
+            <fieldset className={styles.rangeFilter}>
+              <legend>Height <span>(cm)</span></legend>
+              <div className={styles.rangeInputs}>
+                <label className={styles.rangeField}>
+                  Min
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={minHeight}
+                    onChange={(event) => setMinHeight(event.target.value)}
+                    aria-label="Minimum height in centimeters"
+                  />
+                </label>
+                <label className={styles.rangeField}>
+                  Max
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={maxHeight}
+                    onChange={(event) => setMaxHeight(event.target.value)}
+                    aria-label="Maximum height in centimeters"
+                  />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset className={styles.rangeFilter}>
+              <legend>Weight <span>(kg)</span></legend>
+              <div className={styles.rangeInputs}>
+                <label className={styles.rangeField}>
+                  Min
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={minWeight}
+                    onChange={(event) => setMinWeight(event.target.value)}
+                    aria-label="Minimum weight in kilograms"
+                  />
+                </label>
+                <label className={styles.rangeField}>
+                  Max
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    value={maxWeight}
+                    onChange={(event) => setMaxWeight(event.target.value)}
+                    aria-label="Maximum weight in kilograms"
+                  />
+                </label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
 
         {error ? (
           <div className={styles.messagePanel} role="alert">
@@ -197,13 +267,19 @@ export default function Home() {
               ?
             </span>
             <h3>No Pokémon found</h3>
-            <p>Try another name or Pokédex number.</p>
+            <p>Adjust your search, height, or weight filters.</p>
             <button
               className={styles.clearButton}
-              onClick={() => setSearch("")}
+              onClick={() => {
+                setSearch("");
+                setMinHeight("");
+                setMaxHeight("");
+                setMinWeight("");
+                setMaxWeight("");
+              }}
               type="button"
             >
-              Clear search
+              Clear filters
             </button>
           </div>
         )}
