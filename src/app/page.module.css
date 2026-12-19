@@ -199,9 +199,17 @@
   gap: 18px;
 }
 
+.cardLink {
+  display: flex;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
 .card {
   position: relative;
   display: flex;
+  flex: 1;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
