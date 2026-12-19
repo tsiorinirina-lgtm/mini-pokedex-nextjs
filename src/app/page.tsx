@@ -166,6 +166,10 @@ export default function Home() {
                 </div>
                 <div className={styles.cardBottom}>
                   <h3>{formatPokemonName(entry.name)}</h3>
+                  <p className={styles.cardMeasurements}>
+                    Height: {entry.heightCm} cm · Weight:{" "}
+                    {entry.weightKg.toFixed(1)} kg
+                  </p>
                   <div
                     className={styles.typeBadges}
                     role="group"

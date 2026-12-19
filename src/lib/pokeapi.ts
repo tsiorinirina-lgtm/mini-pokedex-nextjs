@@ -29,6 +29,8 @@ export type PokemonType = (typeof POKEMON_TYPES)[number];
 export type Pokemon = PokemonSummary & {
   number: number;
   types: PokemonType[];
+  heightCm: number;
+  weightKg: number;
 };
 
 type PokemonResponse = {
@@ -36,6 +38,8 @@ type PokemonResponse = {
 };
 
 type PokemonDetailsResponse = {
+  height: number;
+  weight: number;
   types: { type?: { name?: string } }[];
 };
 
@@ -52,15 +56,15 @@ function getPokemonNumber(url: string) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-async function fetchPokemonTypes(
+async function fetchPokemonDetails(
   pokemon: PokemonSummary,
   signal: AbortSignal,
-): Promise<PokemonType[]> {
+): Promise<Pick<Pokemon, "types" | "heightCm" | "weightKg">> {
   const response = await fetch(pokemon.url, { signal });
 
   if (!response.ok) {
     throw new Error(
-      `PokéAPI could not load ${pokemon.name}'s types (status ${response.status}).`,
+      `PokéAPI could not load ${pokemon.name}'s details (status ${response.status}).`,
     );
   }
 
@@ -70,7 +74,16 @@ async function fetchPokemonTypes(
     throw new Error(`PokéAPI returned no types for ${pokemon.name}.`);
   }
 
-  return data.types.map((entry) => {
+  if (
+    !Number.isFinite(data.height) ||
+    data.height <= 0 ||
+    !Number.isFinite(data.weight) ||
+    data.weight <= 0
+  ) {
+    throw new Error(`PokéAPI returned invalid measurements for ${pokemon.name}.`);
+  }
+
+  const types = data.types.map((entry) => {
     const name = entry?.type?.name;
 
     if (!name || !isPokemonType(name)) {
@@ -79,6 +92,12 @@ async function fetchPokemonTypes(
 
     return name;
   });
+
+  return {
+    types,
+    heightCm: data.height * 10,
+    weightKg: data.weight / 10,
+  };
 }
 
 export async function fetchPokemon(signal: AbortSignal): Promise<Pokemon[]> {
@@ -107,7 +126,7 @@ export async function fetchPokemon(signal: AbortSignal): Promise<Pokemon[]> {
   return Promise.all(
     pokemon.map(async (entry) => ({
       ...entry,
-      types: await fetchPokemonTypes(entry, signal),
+      ...(await fetchPokemonDetails(entry, signal)),
     })),
   );
 }
