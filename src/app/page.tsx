@@ -1,25 +1,39 @@
 "use client";
 
-import { Card } from "./components/card";
 import { useEffect, useState } from "react";
-import {
-  fetchPokemon,
-  type Pokemon,
-} from "@/lib/pokeapi";
+import { fetchPokemon, type Pokemon } from "@/lib/pokeapi";
 import {
   formatPokemonNumber,
   normalizePokemonNumberSearch,
   normalizeSearchTerm,
 } from "@/lib/stringutils";
+import { CollectionHeading } from "./components/collection-heading";
+import {
+  CollectionError,
+  EmptyPokemonState,
+  LoadingPokemonGrid,
+} from "./components/collection-states";
+import { PokedexFooter } from "./components/pokedex-footer";
+import { PokedexHeader } from "./components/pokedex-header";
+import {
+  PokemonFilters,
+  type PokemonFilterValues,
+} from "./components/pokemon-filters";
+import { PokemonGrid } from "./components/pokemon-grid";
 import styles from "./page.module.css";
+
+const EMPTY_FILTERS: PokemonFilterValues = {
+  search: "",
+  minHeight: "",
+  maxHeight: "",
+  minWeight: "",
+  maxWeight: "",
+};
 
 export default function Home() {
   const [pokemon, setPokemon] = useState<Pokemon[]>([]);
-  const [search, setSearch] = useState("");
-  const [minHeight, setMinHeight] = useState("");
-  const [maxHeight, setMaxHeight] = useState("");
-  const [minWeight, setMinWeight] = useState("");
-  const [maxWeight, setMaxWeight] = useState("");
+  const [filters, setFilters] =
+    useState<PokemonFilterValues>(EMPTY_FILTERS);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -55,7 +69,7 @@ export default function Home() {
     return () => controller.abort();
   }, [retryCount]);
 
-  const normalizedSearch = normalizeSearchTerm(search);
+  const normalizedSearch = normalizeSearchTerm(filters.search);
   const normalizedNumberSearch =
     normalizePokemonNumberSearch(normalizedSearch);
   const filteredPokemon = pokemon.filter((entry) => {
@@ -64,189 +78,57 @@ export default function Home() {
       normalizedNumberSearch,
     );
     const matchesHeight =
-      (minHeight === "" || entry.heightCm >= Number(minHeight)) &&
-      (maxHeight === "" || entry.heightCm <= Number(maxHeight));
+      (filters.minHeight === "" ||
+        entry.heightCm >= Number(filters.minHeight)) &&
+      (filters.maxHeight === "" ||
+        entry.heightCm <= Number(filters.maxHeight));
     const matchesWeight =
-      (minWeight === "" || entry.weightKg >= Number(minWeight)) &&
-      (maxWeight === "" || entry.weightKg <= Number(maxWeight));
+      (filters.minWeight === "" ||
+        entry.weightKg >= Number(filters.minWeight)) &&
+      (filters.maxWeight === "" ||
+        entry.weightKg <= Number(filters.maxWeight));
 
     return (matchesName || matchesNumber) && matchesHeight && matchesWeight;
   });
 
+  function updateFilter(field: keyof PokemonFilterValues, value: string) {
+    setFilters((currentFilters) => ({
+      ...currentFilters,
+      [field]: value,
+    }));
+  }
+
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <a className={styles.brand} href="#" aria-label="Pokédex home">
-          <img src="/favicon.png" alt="Pokédex" width="24" height="24" />
-          POKÉDEX
-        </a>
-        <span className={styles.topbarNote}>
-          <span className={styles.statusDot} />
-          THE ORIGINAL 100
-        </span>
-      </header>
+      <PokedexHeader />
 
       <section className={styles.collection} aria-labelledby="collection-title">
-        <div className={styles.collectionHeading}>
-          <div>
-            <p className={styles.eyebrow}>THE KANTO COLLECTION</p>
-            <h2 id="collection-title">Find your Pokémon</h2>
-          </div>
-          <p className={styles.collectionCount} aria-live="polite">
-            {isLoading
-              ? "Loading the collection…"
-              : error
-                ? "Collection unavailable"
-                : filteredPokemon.length>1 ? `${filteredPokemon.length} Pokémons`: `${filteredPokemon.length} Pokémon`}
-          </p>
-        </div>
+        <CollectionHeading
+          isLoading={isLoading}
+          error={error}
+          resultCount={filteredPokemon.length}
+        />
 
-        <div className={styles.searchToolbar}>
-          <label className={styles.searchBox}>
-            <svg
-              aria-hidden="true"
-              className={styles.searchIcon}
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 4.3 4.3" />
-            </svg>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name or number"
-              aria-label="Search Pokémon by name or number"
-            />
-          </label>
-
-          <div className={styles.measurementFilters}>
-            <fieldset className={styles.rangeFilter}>
-              <legend>Height <span>(cm)</span></legend>
-              <div className={styles.rangeInputs}>
-                <label className={styles.rangeField}>
-                  Min
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={minHeight}
-                    onChange={(event) => setMinHeight(event.target.value)}
-                    aria-label="Minimum height in centimeters"
-                  />
-                </label>
-                <label className={styles.rangeField}>
-                  Max
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={maxHeight}
-                    onChange={(event) => setMaxHeight(event.target.value)}
-                    aria-label="Maximum height in centimeters"
-                  />
-                </label>
-              </div>
-            </fieldset>
-
-            <fieldset className={styles.rangeFilter}>
-              <legend>Weight <span>(kg)</span></legend>
-              <div className={styles.rangeInputs}>
-                <label className={styles.rangeField}>
-                  Min
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={minWeight}
-                    onChange={(event) => setMinWeight(event.target.value)}
-                    aria-label="Minimum weight in kilograms"
-                  />
-                </label>
-                <label className={styles.rangeField}>
-                  Max
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={maxWeight}
-                    onChange={(event) => setMaxWeight(event.target.value)}
-                    aria-label="Maximum weight in kilograms"
-                  />
-                </label>
-              </div>
-            </fieldset>
-          </div>
-        </div>
+        <PokemonFilters
+          filters={filters}
+          onFilterChange={updateFilter}
+        />
 
         {error ? (
-          <div className={styles.messagePanel} role="alert">
-            <span className={styles.messageIcon} aria-hidden="true">
-              !
-            </span>
-            <div>
-              <h3>Couldn’t load the collection</h3>
-              <p>{error} Check your connection and try again.</p>
-            </div>
-            <button
-              className={styles.retryButton}
-              onClick={() => setRetryCount((count) => count + 1)}
-              type="button"
-            >
-              Try again
-            </button>
-          </div>
+          <CollectionError
+            message={error}
+            onRetry={() => setRetryCount((count) => count + 1)}
+          />
         ) : isLoading ? (
-          <div className={styles.grid} aria-label="Loading Pokémon">
-            {Array.from({ length: 12 }, (_, index) => (
-              <div
-                className={styles.skeletonCard}
-                key={index}
-                aria-hidden="true"
-              >
-                <span />
-                <span />
-                <span />
-              </div>
-            ))}
-          </div>
+          <LoadingPokemonGrid />
         ) : filteredPokemon.length > 0 ? (
-          <div className={styles.grid}>
-            {filteredPokemon.map((entry) => (
-              <Card key={entry.number} pokemon={entry} />
-            ))}
-          </div>
+          <PokemonGrid pokemon={filteredPokemon} />
         ) : (
-          <div className={styles.emptyState}>
-            <span className={styles.emptyIcon} aria-hidden="true">
-              ?
-            </span>
-            <h3>No Pokémon found</h3>
-            <p>Adjust your search, height, or weight filters.</p>
-            <button
-              className={styles.clearButton}
-              onClick={() => {
-                setSearch("");
-                setMinHeight("");
-                setMaxHeight("");
-                setMinWeight("");
-                setMaxWeight("");
-              }}
-              type="button"
-            >
-              Clear filters
-            </button>
-          </div>
+          <EmptyPokemonState onClear={() => setFilters(EMPTY_FILTERS)} />
         )}
       </section>
 
-      <footer className={styles.footer}>
-        <span>Made for curious trainers, everywhere.</span>
-        <a href="https://pokeapi.co/" target="_blank" rel="noreferrer">
-          Data from PokéAPI <span aria-hidden="true">↗</span>
-        </a>
-      </footer>
+      <PokedexFooter />
     </main>
   );
 }
