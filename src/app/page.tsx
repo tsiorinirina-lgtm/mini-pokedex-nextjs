@@ -1,14 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import { Card } from "./components/card";
 import { useEffect, useState } from "react";
 import {
   fetchPokemon,
-  OFFICIAL_ARTWORK,
   type Pokemon,
 } from "@/lib/pokeapi";
 import {
-  formatPokemonName,
   formatPokemonNumber,
   normalizePokemonNumberSearch,
   normalizeSearchTerm,
@@ -216,49 +214,7 @@ export default function Home() {
         ) : filteredPokemon.length > 0 ? (
           <div className={styles.grid}>
             {filteredPokemon.map((entry) => (
-              <article className={styles.card} key={entry.number}>
-                <div className={styles.cardTop}>
-                  <span className={styles.cardLabel}>POKÉMON</span>
-                  <span className={styles.cardNumber}>
-                    #{formatPokemonNumber(entry.number)}
-                  </span>
-                </div>
-                <div className={styles.artwork}>
-                  <div className={styles.artworkHalo} />
-                  <Image
-                    src={`${OFFICIAL_ARTWORK}/${entry.number}.png`}
-                    alt={`${formatPokemonName(entry.name)}, number ${entry.number}`}
-                    width={220}
-                    height={220}
-                    unoptimized
-                    preload={entry.number <= 8}
-                  />
-                </div>
-                <div className={styles.cardBottom}>
-                  <h3>{formatPokemonName(entry.name)}</h3>
-                  <p className={styles.cardMeasurements}>
-                    Height: {entry.heightCm} cm · Weight:{" "}
-                    {entry.weightKg.toFixed(1)} kg
-                  </p>
-                  <div
-                    className={styles.typeBadges}
-                    role="group"
-                    aria-label={`${formatPokemonName(entry.name)} types`}
-                  >
-                    {entry.types.map((type) => (
-                      <span className={styles.typeBadge} key={type}>
-                        <Image
-                          src={`/${type}.svg`}
-                          alt=""
-                          width={18}
-                          height={18}
-                        />
-                        {type}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
+              <Card key={entry.number} pokemon={entry} />
             ))}
           </div>
         ) : (
